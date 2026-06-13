@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>RoastLog — Home Coffee Roasting Profile Log</title>
+<meta name="description" content="A private, offline roast log for home coffee roasters. Track green/roasted weight, weight-loss %, first crack, drop time, and development time ratio (DTR). No account, your data stays on your device.">
+<meta name="theme-color" content="#1a1410">
+<link rel="canonical" href="https://alexeysamosadov.github.io/roastlog/">
+<meta property="og:title" content="RoastLog — Home Coffee Roasting Profile Log">
+<meta property="og:description" content="Track every roast: weight loss %, first crack, development time ratio. Private, offline, no account.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://alexeysamosadov.github.io/roastlog/">
+<style>
+  :root{
+    --bg:#1a1410; --bg2:#221913; --card:#2a2018; --card2:#332619;
+    --line:#3d2e20; --line2:#4a3826;
+    --ink:#f3e9dd; --ink2:#cdb89f; --mut:#9a836b;
+    --bean:#c8854a; --bean2:#e0a05a; --crack:#d96b3a;
+    --good:#7bae6e; --bad:#d96b6b; --gold:#e8b75a;
+    --shadow:0 6px 22px rgba(0,0,0,.45);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:radial-gradient(120% 80% at 50% -10%,#2a1d12 0%,var(--bg) 55%);
+    color:var(--ink); -webkit-font-smoothing:antialiased; line-height:1.5;
+    min-height:100vh; padding-bottom:env(safe-area-inset-bottom);
+  }
+  a{color:var(--bean2)}
+  .wrap{max-width:880px;margin:0 auto;padding:18px 16px 64px}
+  header.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+  .logo{font-size:1.7rem;font-weight:800;letter-spacing:-.5px;display:flex;align-items:center;gap:9px}
+  .logo .bean{display:inline-block;width:30px;height:30px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;
+    background:linear-gradient(135deg,var(--bean2),#7a4a22);position:relative;transform:rotate(-18deg);box-shadow:inset -3px -3px 6px rgba(0,0,0,.4)}
+  .logo .bean::after{content:"";position:absolute;left:48%;top:8%;width:2px;height:84%;background:#2a1a0e;transform:translateX(-50%) rotate(0deg);border-radius:2px;box-shadow:0 0 2px #2a1a0e}
+  .tag{color:var(--mut);font-size:.86rem;margin:0 0 18px;max-width:560px}
+  .spacer{flex:1}
+  .btn{cursor:pointer;border:1px solid var(--line2);background:var(--card2);color:var(--ink);
+    padding:9px 14px;border-radius:10px;font-size:.9rem;font-weight:600;transition:.12s;white-space:nowrap}
+  .btn:hover{border-color:var(--bean);background:#3a2c1d}
+  .btn.primary{background:linear-gradient(135deg,var(--bean),#a8632e);border-color:#a8632e;color:#fff}
+  .btn.primary:hover{filter:brightness(1.08)}
+  .btn.gold{background:linear-gradient(135deg,var(--gold),#c89233);border-color:#c89233;color:#231a0c}
+  .btn.ghost{background:transparent}
+  .btn.sm{padding:6px 10px;font-size:.82rem;border-radius:8px}
+  .pill{display:inline-flex;align-items:center;gap:5px;font-size:.72rem;font-weight:700;
+    padding:3px 9px;border-radius:999px;text-transform:uppercase;letter-spacing:.4px}
+  .pill.pro{background:rgba(232,183,90,.16);color:var(--gold);border:1px solid rgba(232,183,90,.35)}
+  .pill.free{background:rgba(123,174,110,.14);color:var(--good);border:1px solid rgba(123,174,110,.3)}
+
+  .card{background:linear-gradient(180deg,var(--card),var(--bg2));border:1px solid var(--line);
+    border-radius:16px;padding:18px;box-shadow:var(--shadow)}
+  .card+.card{margin-top:16px}
+  h2{font-size:1.05rem;margin:0 0 14px;display:flex;align-items:center;gap:8px}
+  h2 .ico{color:var(--bean2)}
+
+  .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+  @media(min-width:620px){.grid{grid-template-columns:repeat(3,1fr)}}
+  .field{display:flex;flex-direction:column;gap:5px}
+  .field.full{grid-column:1/-1}
+  .field label{font-size:.74rem;color:var(--mut);font-weight:600;letter-spacing:.3px;text-transform:uppercase}
+  .field label .hint{text-transform:none;letter-spacing:0;color:var(--mut);font-weight:400;opacity:.8}
+  input,select,textarea{font:inherit;color:var(--ink);background:#1d1610;border:1px solid var(--line2);
+    border-radius:9px;padding:9px 11px;width:100%;transition:.12s}
+  input:focus,select:focus,textarea:focus{outline:none;border-color:var(--bean);box-shadow:0 0 0 3px rgba(200,133,74,.18)}
+  textarea{resize:vertical;min-height:62px}
+  input::placeholder,textarea::placeholder{color:#6e5a45}
+
+  .calcrow{display:flex;gap:14px;flex-wrap:wrap;margin-top:14px;padding:12px 14px;background:#1d1610;border:1px dashed var(--line2);border-radius:12px}
+  .calcrow .ci{display:flex;flex-direction:column;gap:2px}
+  .calcrow .ci .lab{font-size:.7rem;color:var(--mut);text-transform:uppercase;letter-spacing:.4px}
+  .calcrow .ci .val{font-size:1.25rem;font-weight:800;font-variant-numeric:tabular-nums}
+  .calcrow .ci .val.muted{color:var(--mut);font-weight:600;font-size:1rem}
+
+  .stars{display:inline-flex;gap:3px;cursor:pointer}
+  .stars .s{font-size:1.3rem;color:#4a3826;transition:.1s;line-height:1}
+  .stars .s.on{color:var(--gold)}
+  .stars.ro{cursor:default;font-size:.95rem}
+  .stars.ro .s{font-size:.95rem}
+
+  .levels{display:flex;gap:6px}
+  .levels .lv{flex:1;text-align:center;padding:8px 4px;border:1px solid var(--line2);border-radius:9px;cursor:pointer;font-size:.82rem;font-weight:600;color:var(--ink2);background:#1d1610}
+  .levels .lv[data-v=light].on{background:rgba(224,160,90,.18);border-color:var(--bean2);color:var(--bean2)}
+  .levels .lv[data-v=medium].on{background:rgba(200,133,74,.2);border-color:var(--bean);color:var(--bean)}
+  .levels .lv[data-v=dark].on{background:rgba(120,74,34,.3);border-color:#8a5a30;color:#e0b48a}
+
+  .toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+  .toolbar .count{color:var(--mut);font-size:.85rem}
+  .toolbar select{width:auto;padding:7px 10px}
+
+  .roast{background:linear-gradient(180deg,var(--card2),#241a12);border:1px solid var(--line);border-radius:14px;padding:14px 15px;margin-bottom:12px;transition:.12s}
+  .roast:hover{border-color:var(--line2)}
+  .rhead{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+  .rbean{font-weight:700;font-size:1.02rem}
+  .rorigin{color:var(--mut);font-size:.8rem}
+  .rdate{color:var(--mut);font-size:.78rem;white-space:nowrap}
+  .rmeta{display:flex;flex-wrap:wrap;gap:8px;margin-top:11px}
+  .chip{font-size:.76rem;background:#1d1610;border:1px solid var(--line);border-radius:8px;padding:4px 9px;color:var(--ink2);font-variant-numeric:tabular-nums}
+  .chip b{color:var(--ink);font-weight:700}
+  .chip.loss b{color:var(--bean2)}
+  .chip.dtr b{color:var(--crack)}
+  .chip.lvl{text-transform:capitalize}
+  .rnotes{margin-top:10px;color:var(--ink2);font-size:.88rem;white-space:pre-wrap}
+  .ract{display:flex;gap:8px;margin-top:11px}
+  .ract .lk{color:var(--mut);font-size:.8rem;cursor:pointer;background:none;border:none;padding:2px 0}
+  .ract .lk:hover{color:var(--bad)}
+  .ract .lk.ed:hover{color:var(--bean2)}
+
+  .empty{text-align:center;color:var(--mut);padding:34px 14px;font-size:.92rem}
+  .empty .big{font-size:2.4rem;margin-bottom:8px;opacity:.5}
+
+  /* PRO stats / compare */
+  .lock{position:relative}
+  .lockmsg{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;padding:26px 16px;color:var(--ink2)}
+  .lockmsg .lico{font-size:2rem}
+  table.cmp{width:100%;border-collapse:collapse;font-size:.84rem}
+  table.cmp th,table.cmp td{padding:8px 9px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap;font-variant-numeric:tabular-nums}
+  table.cmp th{color:var(--mut);font-size:.72rem;text-transform:uppercase;letter-spacing:.3px;cursor:pointer;user-select:none}
+  table.cmp th:hover{color:var(--ink2)}
+  table.cmp tbody tr:hover{background:#241a12}
+  .cmpwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .statgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+  @media(min-width:620px){.statgrid{grid-template-columns:repeat(4,1fr)}}
+  .stat{background:#1d1610;border:1px solid var(--line);border-radius:12px;padding:12px 13px}
+  .stat .v{font-size:1.45rem;font-weight:800;font-variant-numeric:tabular-nums}
+  .stat .l{font-size:.72rem;color:var(--mut);text-transform:uppercase;letter-spacing:.3px;margin-top:2px}
+  .beantbl{margin-top:14px}
+
+  /* modal */
+  .bg{position:fixed;inset:0;background:rgba(8,5,3,.72);backdrop-filter:blur(3px);display:flex;align-items:flex-start;justify-content:center;padding:24px 14px;overflow:auto;z-index:50}
+  .modal{background:linear-gradient(180deg,var(--card),var(--bg2));border:1px solid var(--line2);border-radius:18px;max-width:440px;width:100%;padding:22px;box-shadow:0 18px 60px rgba(0,0,0,.6);margin:auto}
+  .modal h3{margin:0 0 4px;font-size:1.25rem}
+  .modal .sub{color:var(--mut);font-size:.88rem;margin:0 0 16px}
+  .feat{list-style:none;padding:0;margin:0 0 16px}
+  .feat li{display:flex;gap:9px;padding:5px 0;font-size:.9rem;color:var(--ink2)}
+  .feat li::before{content:"✓";color:var(--good);font-weight:800}
+  .paybox{background:#1d1610;border:1px solid var(--line2);border-radius:12px;padding:13px;margin-bottom:14px}
+  .payrow{display:flex;justify-content:space-between;gap:8px;font-size:.84rem;padding:3px 0}
+  .payrow .k{color:var(--mut)}
+  .payrow .v{font-weight:600;text-align:right;word-break:break-all}
+  .walletrow{display:flex;gap:7px;margin-top:8px}
+  .walletrow input{font-size:.76rem;font-family:ui-monospace,Menlo,monospace;background:#15100b}
+  .modal label.fl{display:block;font-size:.74rem;color:var(--mut);text-transform:uppercase;letter-spacing:.3px;margin:10px 0 4px;font-weight:600}
+  .msg{font-size:.84rem;min-height:1.1em;margin-top:6px}
+  .msg.err{color:var(--bad)}
+  .msg.ok{color:var(--good)}
+  details.havekey{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
+  details.havekey summary{cursor:pointer;color:var(--ink2);font-size:.86rem;font-weight:600}
+  details.havekey textarea{font-family:ui-monospace,Menlo,monospace;font-size:.74rem;margin-top:8px}
+  .modal .x{position:absolute;top:14px;right:16px;cursor:pointer;color:var(--mut);font-size:1.4rem;background:none;border:none}
+  .modalwrap{position:relative}
+  footer{margin-top:40px;text-align:center;color:var(--mut);font-size:.8rem;line-height:1.8}
+  footer a{color:var(--mut)}
+  .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#332619;border:1px solid var(--line2);color:var(--ink);padding:10px 16px;border-radius:10px;font-size:.86rem;box-shadow:var(--shadow);z-index:60;opacity:0;transition:.2s;pointer-events:none}
+  .toast.show{opacity:1}
+  .seolinks{margin-top:6px}
+  .seolinks a{font-size:.8rem;margin:0 8px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="logo"><span class="bean"></span>RoastLog</div>
+    <div class="spacer"></div>
+    <span id="planPill" class="pill free">Free</span>
+    <button class="btn gold sm" id="proBtn" onclick="openLicense()">Pro</button>
+  </header>
+  <p class="tag">A private roast journal for home coffee roasters. Log every batch, auto-compute <b>weight-loss %</b> and <b>development time ratio</b>, and dial in your profiles over time. Everything stays on your device — no account, no cloud.</p>
+
+  <!-- NEW ROAST FORM -->
+  <div class="card">
+    <h2><span class="ico">●</span> <span id="formTitle">Log a roast</span></h2>
+    <form id="roastForm" autocomplete="off">
+      <div class="grid">
+        <div class="field">
+          <label>Date</label>
+          <input type="date" id="f_date" required>
+        </div>
+        <div class="field">
+          <label>Bean / blend</label>
+          <input type="text" id="f_bean" placeholder="Ethiopia Yirgacheffe" required>
+        </div>
+        <div class="field">
+          <label>Origin / lot <span class="hint">(opt)</span></label>
+          <input type="text" id="f_origin" placeholder="Washed, Gr.1">
+        </div>
+        <div class="field">
+          <label>Roaster / method</label>
+          <input type="text" id="f_method" placeholder="Popper / SR540 / pan">
+        </div>
+        <div class="field">
+          <label>Green weight <span class="hint">(g)</span></label>
+          <input type="number" id="f_green" inputmode="decimal" step="any" min="0" placeholder="250">
+        </div>
+        <div class="field">
+          <label>Roasted weight <span class="hint">(g)</span></label>
+          <input type="number" id="f_roasted" inputmode="decimal" step="any" min="0" placeholder="210">
+        </div>
+        <div class="field">
+          <label>Charge temp <span class="hint">(°)</span></label>
+          <input type="number" id="f_charge" inputmode="decimal" step="any" placeholder="200">
+        </div>
+        <div class="field">
+          <label>First crack <span class="hint">(mm:ss)</span></label>
+          <input type="text" id="f_fc" inputmode="numeric" placeholder="8:30" pattern="[0-9]{1,2}:[0-5][0-9]">
+        </div>
+        <div class="field">
+          <label>Drop time <span class="hint">(mm:ss)</span></label>
+          <input type="text" id="f_drop" inputmode="numeric" placeholder="11:00" pattern="[0-9]{1,2}:[0-5][0-9]">
+        </div>
+        <div class="field">
+          <label>Drop temp <span class="hint">(°)</span></label>
+          <input type="number" id="f_droptemp" inputmode="decimal" step="any" placeholder="218">
+        </div>
+        <div class="field full">
+          <label>Roast level</label>
+          <div class="levels" id="f_level">
+            <div class="lv" data-v="light">Light</div>
+            <div class="lv on" data-v="medium">Medium</div>
+            <div class="lv" data-v="dark">Dark</div>
+          </div>
+        </div>
+        <div class="field full">
+          <label>Tasting notes</label>
+          <textarea id="f_notes" placeholder="Bright, lemon acidity, jasmine finish. Could pull FC earlier next time."></textarea>
+        </div>
+        <div class="field full">
+          <label>Rating</label>
+          <div class="stars" id="f_stars" aria-label="rating">
+            <span class="s" data-v="1">★</span><span class="s" data-v="2">★</span><span class="s" data-v="3">★</span><span class="s" data-v="4">★</span><span class="s" data-v="5">★</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="calcrow">
+        <div class="ci"><span class="lab">Weight loss</span><span class="val" id="c_loss">—</span></div>
+        <div class="ci"><span class="lab">Dev. time ratio</span><span class="val" id="c_dtr">—</span></div>
+        <div class="ci"><span class="lab">Total roast</span><span class="val muted" id="c_total">—</span></div>
+      </div>
+
+      <div style="display:flex;gap:10px;margin-top:16px;flex-wrap:wrap">
+        <button type="submit" class="btn primary" id="saveBtn">Save roast</button>
+        <button type="button" class="btn ghost" id="cancelBtn" style="display:none" onclick="cancelEdit()">Cancel edit</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- PRO: STATS -->
+  <div class="card">
+    <h2><span class="ico">▦</span> Stats &amp; per-bean averages <span class="pill pro" style="margin-left:6px">Pro</span></h2>
+    <div id="statsArea"></div>
+  </div>
+
+  <!-- PRO: COMPARE -->
+  <div class="card">
+    <h2><span class="ico">⇄</span> Comparison table <span class="pill pro" style="margin-left:6px">Pro</span>
+      <span class="spacer"></span>
+      <button class="btn sm" id="csvBtn" onclick="exportCSV()" style="margin-left:auto">Export CSV</button>
+    </h2>
+    <div id="compareArea"></div>
+  </div>
+
+  <!-- HISTORY -->
+  <div class="card">
+    <h2><span class="ico">≡</span> Roast history</h2>
+    <div class="toolbar">
+      <span class="count" id="rcount">0 roasts</span>
+      <span class="spacer" style="flex:1"></span>
+      <label style="color:var(--mut);font-size:.8rem">Sort
+        <select id="sortBy" onchange="render()">
+          <option value="date">Newest first</option>
+          <option value="dateAsc">Oldest first</option>
+          <option value="loss">Weight loss %</option>
+          <option value="rating">Rating</option>
+          <option value="dtr">DTR %</option>
+        </select>
+      </label>
+    </div>
+    <div id="history"></div>
+  </div>
+
+  <footer>
+    Made for home roasters. 100% offline — your roasts never leave this device.<br>
+    <span class="seolinks">
+      <a href="./coffee-roasting-log-app.html">Roast log guide</a> ·
+      <a href="./home-coffee-roast-profile-tracker.html">Profile tracking guide</a>
+    </span><br>
+    <a href="https://github.com/AlexeySamosadov/roastlog" rel="noopener">Source &amp; support</a>
+  </footer>
+</div>
+
+<div id="modalRoot"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============ LICENSE / PRO (verbatim spec) ============ */
+const PUBLIC_JWK={"kty":"EC","x":"DgwjK7kM2Euc7_6T-JdUp6v88WJld3dCq0E1wUhjJZo","y":"kWGunAZGLhYCxHWI9r10TpUDAqV2dFoSyMFAIMUP7gk","crv":"P-256"};
+const PAY = { wallet:"0xe339997037C7e1C81829fA3e110d3e82B4bDd48E", chain:"Base", token:"USDC", price:"9", contact:"https://github.com/AlexeySamosadov/roastlog/issues/new" };
+let pro=false;
+function fromB(s){s=s.replace(/-/g,"+").replace(/_/g,"/");while(s.length%4)s+="=";const b=atob(s);const a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a;}
+async function verifyLicense(str){try{const[p,sg]=str.trim().split(".");if(!p||!sg)return null;const k=await crypto.subtle.importKey("jwk",PUBLIC_JWK,{name:"ECDSA",namedCurve:"P-256"},false,["verify"]);if(!await crypto.subtle.verify({name:"ECDSA",hash:"SHA-256"},k,fromB(sg),fromB(p)))return null;const pl=JSON.parse(new TextDecoder().decode(fromB(p)));if(pl.exp&&Math.floor(Date.now()/1000)>pl.exp)return{expired:true};return pl;}catch(e){return null;}}
+async function applyLicense(str,silent){const pl=await verifyLicense(str);if(pl&&!pl.expired&&pl.plan==="pro"){pro=true;localStorage.setItem("roastlog_license",str);if(typeof render==="function")render();if(!silent){const o=document.querySelector("#licOk");if(o)o.textContent="Unlocked — thank you";setTimeout(()=>{const b=document.querySelector("#licBg");if(b)b.remove();},800);}return true;}if(!silent){const e=document.querySelector("#licErr");if(e)e.textContent=pl&&pl.expired?"License expired.":"Invalid key.";}return false;}
+
+function openLicense(){
+  const f = PAY;
+  const root = document.getElementById("modalRoot");
+  root.innerHTML = `
+  <div class="bg" id="licBg">
+    <div class="modal modalwrap">
+      <button class="x" onclick="closeLicense()" aria-label="close">×</button>
+      <h3>RoastLog Pro — 9 USDC</h3>
+      <p class="sub">One-time payment. Lifetime unlock, works offline forever.</p>
+      <ul class="feat">
+        <li>CSV export of every roast</li>
+        <li>Roast comparison table (sortable)</li>
+        <li>Weight-loss &amp; DTR stats + per-bean averages</li>
+        <li>Support a tiny indie tool 🙂</li>
+      </ul>
+      <div class="paybox">
+        <div class="payrow"><span class="k">Network</span><span class="v">${f.chain}</span></div>
+        <div class="payrow"><span class="k">Token</span><span class="v">${f.token}</span></div>
+        <div class="payrow"><span class="k">Amount</span><span class="v">${f.price} ${f.token}</span></div>
+        <div class="walletrow">
+          <input id="walletF" readonly value="${f.wallet}">
+          <button class="btn sm" onclick="copyWallet()">Copy</button>
+        </div>
+      </div>
+      <p class="sub" style="margin-bottom:6px">After paying, paste your tx hash + email and I'll send your key on the GitHub issue:</p>
+      <label class="fl">Transaction hash</label>
+      <input id="txh" placeholder="0x…">
+      <label class="fl">Email (where to reach you)</label>
+      <input id="email" type="email" placeholder="you@example.com">
+      <div style="margin-top:14px">
+        <button class="btn gold" onclick="requestKey()">Get my key</button>
+      </div>
+      <div class="msg err" id="licErr"></div>
+      <div class="msg ok" id="licOk"></div>
+      <details class="havekey">
+        <summary>Have a key? Activate it</summary>
+        <textarea id="licKey" rows="3" placeholder="paste license key (xxxx.yyyy)"></textarea>
+        <button class="btn primary sm" style="margin-top:8px" onclick="activateKey()">Activate</button>
+      </details>
+    </div>
+  </div>`;
+}
+function closeLicense(){const b=document.querySelector("#licBg");if(b)b.remove();}
+function copyWallet(){const w=document.getElementById("walletF");w.select();try{navigator.clipboard.writeText(PAY.wallet);}catch(e){document.execCommand("copy");}toast("Wallet copied");}
+function requestKey(){
+  const tx=(document.getElementById("txh").value||"").trim();
+  const em=(document.getElementById("email").value||"").trim();
+  if(!tx){document.getElementById("licErr").textContent="Enter your payment tx hash first.";return;}
+  window.open(PAY.contact+"?title=RoastLog%20Pro%20license%20request&body="+encodeURIComponent("Payment tx hash: "+tx+"\nEmail: "+em),"_blank");
+}
+async function activateKey(){
+  const k=(document.getElementById("licKey").value||"").trim();
+  if(!k){document.getElementById("licErr").textContent="Paste a key.";return;}
+  await applyLicense(k,false);
+}
+
+/* ============ DATA ============ */
+const LS="roastlog_roasts";
+let roasts = load();
+let editId = null;
+let formLevel = "medium";
+let formRating = 0;
+
+function load(){try{return JSON.parse(localStorage.getItem(LS))||[];}catch(e){return [];}}
+function save(){localStorage.setItem(LS,JSON.stringify(roasts));}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7);}
+
+/* ============ HELPERS ============ */
+function parseTime(s){ // "mm:ss" -> seconds, or null
+  if(!s) return null;
+  s=String(s).trim();
+  const m=s.match(/^(\d{1,3}):([0-5]?\d)$/);
+  if(!m) return null;
+  return (+m[1])*60 + (+m[2]);
+}
+function fmtTime(sec){
+  if(sec==null) return "—";
+  const m=Math.floor(sec/60), s=sec%60;
+  return m+":"+String(s).padStart(2,"0");
+}
+function weightLoss(green,roasted){
+  green=parseFloat(green); roasted=parseFloat(roasted);
+  if(!(green>0)||!(roasted>=0)||roasted>green) return null;
+  return (green-roasted)/green*100;
+}
+function dtr(fcSec,dropSec){
+  if(fcSec==null||dropSec==null||dropSec<=0||fcSec>dropSec) return null;
+  return (dropSec-fcSec)/dropSec*100;
+}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function num(v){const n=parseFloat(v);return isFinite(n)?n:null;}
+
+/* ============ LIVE CALC ON FORM ============ */
+function updateCalc(){
+  const loss=weightLoss(g("f_green"),g("f_roasted"));
+  document.getElementById("c_loss").textContent = loss==null? "—" : loss.toFixed(1)+"%";
+  const fc=parseTime(g("f_fc")), dp=parseTime(g("f_drop"));
+  const d=dtr(fc,dp);
+  document.getElementById("c_dtr").textContent = d==null? "—" : d.toFixed(1)+"%";
+  document.getElementById("c_total").textContent = dp==null? "—" : fmtTime(dp);
+}
+function g(id){return document.getElementById(id).value;}
+
+["f_green","f_roasted","f_fc","f_drop"].forEach(id=>{
+  document.getElementById(id).addEventListener("input",updateCalc);
+});
+
+/* level picker */
+document.getElementById("f_level").addEventListener("click",e=>{
+  const lv=e.target.closest(".lv"); if(!lv) return;
+  formLevel=lv.dataset.v;
+  document.querySelectorAll("#f_level .lv").forEach(x=>x.classList.toggle("on",x===lv));
+});
+/* stars picker */
+document.getElementById("f_stars").addEventListener("click",e=>{
+  const s=e.target.closest(".s"); if(!s) return;
+  formRating = formRating===(+s.dataset.v)? 0 : (+s.dataset.v);
+  paintStars();
+});
+function paintStars(){
+  document.querySelectorAll("#f_stars .s").forEach(s=>s.classList.toggle("on",(+s.dataset.v)<=formRating));
+}
+
+/* ============ SAVE / EDIT / DELETE ============ */
+document.getElementById("roastForm").addEventListener("submit",e=>{
+  e.preventDefault();
+  const r={
+    id: editId || uid(),
+    date: g("f_date"),
+    bean: g("f_bean").trim(),
+    origin: g("f_origin").trim(),
+    method: g("f_method").trim(),
+    green: num(g("f_green")),
+    roasted: num(g("f_roasted")),
+    charge: num(g("f_charge")),
+    fc: g("f_fc").trim(),
+    drop: g("f_drop").trim(),
+    droptemp: num(g("f_droptemp")),
+    level: formLevel,
+    notes: g("f_notes").trim(),
+    rating: formRating
+  };
+  if(!r.bean){toast("Bean name required");return;}
+  if(editId){
+    const i=roasts.findIndex(x=>x.id===editId);
+    if(i>=0) roasts[i]=r;
+    toast("Roast updated");
+  }else{
+    roasts.push(r);
+    toast("Roast saved");
+  }
+  save();
+  resetForm();
+  render();
+});
+
+function resetForm(){
+  editId=null;
+  document.getElementById("roastForm").reset();
+  document.getElementById("f_date").value=new Date().toISOString().slice(0,10);
+  formLevel="medium"; formRating=0;
+  document.querySelectorAll("#f_level .lv").forEach(x=>x.classList.toggle("on",x.dataset.v==="medium"));
+  paintStars(); updateCalc();
+  document.getElementById("formTitle").textContent="Log a roast";
+  document.getElementById("saveBtn").textContent="Save roast";
+  document.getElementById("cancelBtn").style.display="none";
+}
+function cancelEdit(){resetForm();}
+
+function editRoast(id){
+  const r=roasts.find(x=>x.id===id); if(!r) return;
+  editId=id;
+  document.getElementById("f_date").value=r.date||"";
+  document.getElementById("f_bean").value=r.bean||"";
+  document.getElementById("f_origin").value=r.origin||"";
+  document.getElementById("f_method").value=r.method||"";
+  document.getElementById("f_green").value=r.green??"";
+  document.getElementById("f_roasted").value=r.roasted??"";
+  document.getElementById("f_charge").value=r.charge??"";
+  document.getElementById("f_fc").value=r.fc||"";
+  document.getElementById("f_drop").value=r.drop||"";
+  document.getElementById("f_droptemp").value=r.droptemp??"";
+  document.getElementById("f_notes").value=r.notes||"";
+  formLevel=r.level||"medium";
+  document.querySelectorAll("#f_level .lv").forEach(x=>x.classList.toggle("on",x.dataset.v===formLevel));
+  formRating=r.rating||0; paintStars();
+  updateCalc();
+  document.getElementById("formTitle").textContent="Edit roast";
+  document.getElementById("saveBtn").textContent="Update roast";
+  document.getElementById("cancelBtn").style.display="";
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+function delRoast(id){
+  if(!confirm("Delete this roast?")) return;
+  roasts=roasts.filter(x=>x.id!==id);
+  if(editId===id) resetForm();
+  save(); render(); toast("Deleted");
+}
+
+/* ============ DERIVED ROW (for stats/compare/cards) ============ */
+function derive(r){
+  const fc=parseTime(r.fc), dp=parseTime(r.drop);
+  return {
+    ...r,
+    loss: weightLoss(r.green,r.roasted),
+    dtrv: dtr(fc,dp),
+    fcSec: fc, dropSec: dp
+  };
+}
+
+/* ============ RENDER ============ */
+function starsRO(n){
+  let h='<span class="stars ro">';
+  for(let i=1;i<=5;i++) h+=`<span class="s${i<=n?' on':''}">★</span>`;
+  return h+'</span>';
+}
+function render(){
+  // plan pill
+  document.getElementById("planPill").className = "pill "+(pro?"pro":"free");
+  document.getElementById("planPill").textContent = pro?"Pro":"Free";
+  document.getElementById("proBtn").style.display = pro?"none":"";
+
+  renderHistory();
+  renderStats();
+  renderCompare();
+}
+
+function sortedRoasts(){
+  const sort=document.getElementById("sortBy").value;
+  const arr=roasts.map(derive);
+  const cmp={
+    date:(a,b)=>(b.date||"").localeCompare(a.date||"")||0,
+    dateAsc:(a,b)=>(a.date||"").localeCompare(b.date||"")||0,
+    loss:(a,b)=>(b.loss??-1)-(a.loss??-1),
+    rating:(a,b)=>(b.rating||0)-(a.rating||0),
+    dtr:(a,b)=>(b.dtrv??-1)-(a.dtrv??-1)
+  }[sort]||((a,b)=>0);
+  return arr.sort(cmp);
+}
+
+function renderHistory(){
+  const host=document.getElementById("history");
+  const arr=sortedRoasts();
+  document.getElementById("rcount").textContent = roasts.length+" roast"+(roasts.length===1?"":"s");
+  if(!arr.length){
+    host.innerHTML='<div class="empty"><div class="big">☕</div>No roasts yet. Log your first batch above —<br>weight loss % and DTR compute automatically.</div>';
+    return;
+  }
+  host.innerHTML = arr.map(r=>{
+    const chips=[];
+    chips.push(`<span class="chip lvl">${esc(r.level||"medium")}</span>`);
+    if(r.loss!=null) chips.push(`<span class="chip loss">loss <b>${r.loss.toFixed(1)}%</b></span>`);
+    if(r.dtrv!=null) chips.push(`<span class="chip dtr">DTR <b>${r.dtrv.toFixed(1)}%</b></span>`);
+    if(r.fcSec!=null) chips.push(`<span class="chip">FC <b>${fmtTime(r.fcSec)}</b></span>`);
+    if(r.dropSec!=null) chips.push(`<span class="chip">drop <b>${fmtTime(r.dropSec)}</b></span>`);
+    if(r.droptemp!=null) chips.push(`<span class="chip">drop° <b>${r.droptemp}</b></span>`);
+    if(r.green!=null) chips.push(`<span class="chip">green <b>${r.green}g</b></span>`);
+    if(r.method) chips.push(`<span class="chip">${esc(r.method)}</span>`);
+    return `<div class="roast">
+      <div class="rhead">
+        <div>
+          <div class="rbean">${esc(r.bean)} ${r.rating?starsRO(r.rating):""}</div>
+          ${r.origin?`<div class="rorigin">${esc(r.origin)}</div>`:""}
+        </div>
+        <div class="rdate">${esc(r.date||"")}</div>
+      </div>
+      <div class="rmeta">${chips.join("")}</div>
+      ${r.notes?`<div class="rnotes">${esc(r.notes)}</div>`:""}
+      <div class="ract">
+        <button class="lk ed" onclick="editRoast('${r.id}')">Edit</button>
+        <button class="lk" onclick="delRoast('${r.id}')">Delete</button>
+      </div>
+    </div>`;
+  }).join("");
+}
+
+/* ----- PRO: STATS ----- */
+function renderStats(){
+  const host=document.getElementById("statsArea");
+  if(!pro){ host.innerHTML=lockHTML("Unlock weight-loss & DTR averages, plus per-bean breakdowns."); return; }
+  const arr=roasts.map(derive);
+  if(!arr.length){ host.innerHTML='<div class="empty">Log roasts to see your stats.</div>'; return; }
+  const losses=arr.map(r=>r.loss).filter(v=>v!=null);
+  const dtrs=arr.map(r=>r.dtrv).filter(v=>v!=null);
+  const rates=arr.map(r=>r.rating).filter(v=>v>0);
+  const avg=a=>a.length? a.reduce((s,x)=>s+x,0)/a.length : null;
+  const fmt=(v,suf)=> v==null? "—" : v.toFixed(1)+(suf||"");
+
+  // per-bean averages
+  const byBean={};
+  arr.forEach(r=>{
+    const k=(r.bean||"—").trim();
+    (byBean[k]=byBean[k]||[]).push(r);
+  });
+  const beanRows=Object.keys(byBean).sort().map(k=>{
+    const list=byBean[k];
+    const bl=avg(list.map(r=>r.loss).filter(v=>v!=null));
+    const bd=avg(list.map(r=>r.dtrv).filter(v=>v!=null));
+    const br=avg(list.map(r=>r.rating).filter(v=>v>0));
+    return `<tr><td>${esc(k)}</td><td>${list.length}</td><td>${fmt(bl,"%")}</td><td>${fmt(bd,"%")}</td><td>${br==null?"—":br.toFixed(1)+"★"}</td></tr>`;
+  }).join("");
+
+  host.innerHTML = `
+    <div class="statgrid">
+      <div class="stat"><div class="v">${arr.length}</div><div class="l">Total roasts</div></div>
+      <div class="stat"><div class="v">${fmt(avg(losses),"%")}</div><div class="l">Avg weight loss</div></div>
+      <div class="stat"><div class="v">${fmt(avg(dtrs),"%")}</div><div class="l">Avg DTR</div></div>
+      <div class="stat"><div class="v">${avg(rates)==null?"—":avg(rates).toFixed(1)+"★"}</div><div class="l">Avg rating</div></div>
+    </div>
+    <div class="cmpwrap beantbl">
+      <table class="cmp">
+        <thead><tr><th>Bean</th><th>#</th><th>Avg loss</th><th>Avg DTR</th><th>Avg ★</th></tr></thead>
+        <tbody>${beanRows}</tbody>
+      </table>
+    </div>`;
+}
+
+/* ----- PRO: COMPARE ----- */
+let cmpSort={key:"date",dir:-1};
+function renderCompare(){
+  const host=document.getElementById("compareArea");
+  document.getElementById("csvBtn").style.display = pro?"":"none";
+  if(!pro){ host.innerHTML=lockHTML("Unlock a sortable side-by-side comparison of every roast + CSV export."); return; }
+  const arr=roasts.map(derive);
+  if(!arr.length){ host.innerHTML='<div class="empty">No roasts to compare yet.</div>'; return; }
+  const cols=[
+    ["date","Date",r=>r.date||""],
+    ["bean","Bean",r=>r.bean||""],
+    ["level","Level",r=>r.level||""],
+    ["green","Green",r=>r.green],
+    ["roasted","Roasted",r=>r.roasted],
+    ["loss","Loss %",r=>r.loss],
+    ["fc","FC",r=>r.fcSec],
+    ["drop","Drop",r=>r.dropSec],
+    ["dtrv","DTR %",r=>r.dtrv],
+    ["droptemp","Drop°",r=>r.droptemp],
+    ["rating","★",r=>r.rating]
+  ];
+  const key=cmpSort.key, dir=cmpSort.dir;
+  const getter=(cols.find(c=>c[0]===key)||cols[0])[2];
+  arr.sort((a,b)=>{
+    let va=getter(a), vb=getter(b);
+    if(typeof va==="string"||typeof vb==="string"){va=(va??"").toString();vb=(vb??"").toString();return va.localeCompare(vb)*dir;}
+    return ((va??-Infinity)-(vb??-Infinity))*dir;
+  });
+  const fmtCell=(c,r)=>{
+    const v=c[2](r);
+    if(c[0]==="loss"||c[0]==="dtrv") return v==null?"—":v.toFixed(1)+"%";
+    if(c[0]==="fc"||c[0]==="drop") return v==null?"—":fmtTime(v);
+    if(c[0]==="rating") return v?("★".repeat(v)):"—";
+    if(c[0]==="green"||c[0]==="roasted") return v==null?"—":v+"g";
+    if(v==null||v==="") return "—";
+    return esc(v);
+  };
+  host.innerHTML = `<div class="cmpwrap"><table class="cmp">
+    <thead><tr>${cols.map(c=>`<th onclick="setCmpSort('${c[0]}')">${c[1]}${cmpSort.key===c[0]?(dir<0?" ▾":" ▴"):""}</th>`).join("")}</tr></thead>
+    <tbody>${arr.map(r=>`<tr>${cols.map(c=>`<td>${fmtCell(c,r)}</td>`).join("")}</tr>`).join("")}</tbody>
+  </table></div>`;
+}
+function setCmpSort(k){
+  if(cmpSort.key===k) cmpSort.dir*=-1;
+  else cmpSort={key:k,dir:k==="date"?-1:-1};
+  renderCompare();
+}
+
+function lockHTML(msg){
+  return `<div class="lockmsg">
+    <div class="lico">🔒</div>
+    <div>${esc(msg)}</div>
+    <button class="btn gold sm" onclick="openLicense()">Unlock Pro — 9 USDC</button>
+  </div>`;
+}
+
+/* ----- PRO: CSV EXPORT ----- */
+function exportCSV(){
+  if(!pro) return openLicense();
+  const cols=["date","bean","origin","method","level","green","roasted","weight_loss_pct","charge","first_crack","drop_time","dtr_pct","drop_temp","rating","notes"];
+  const rows=roasts.map(derive).map(r=>[
+    r.date,r.bean,r.origin,r.method,r.level,
+    r.green??"",r.roasted??"",
+    r.loss==null?"":r.loss.toFixed(2),
+    r.charge??"", r.fc||"", r.drop||"",
+    r.dtrv==null?"":r.dtrv.toFixed(2),
+    r.droptemp??"", r.rating||"", r.notes||""
+  ]);
+  const csv=[cols.join(",")].concat(rows.map(row=>row.map(csvCell).join(","))).join("\r\n");
+  const blob=new Blob([csv],{type:"text/csv;charset=utf-8"});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a");
+  a.href=url; a.download="roastlog_export.csv"; a.click();
+  setTimeout(()=>URL.revokeObjectURL(url),1500);
+  toast("CSV exported");
+}
+function csvCell(v){v=String(v==null?"":v);return /[",\r\n]/.test(v)? '"'+v.replace(/"/g,'""')+'"' : v;}
+
+/* ============ TOAST ============ */
+let toastT;
+function toast(m){
+  const t=document.getElementById("toast");
+  t.textContent=m; t.classList.add("show");
+  clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove("show"),1800);
+}
+
+/* ============ INIT ============ */
+(async function init(){
+  resetForm();
+  const saved=localStorage.getItem("roastlog_license");
+  if(saved) await applyLicense(saved,true);
+  render();
+})();
+</script>
+</body>
+</html>

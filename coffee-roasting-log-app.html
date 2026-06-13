@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Coffee Roasting Log App — Track Weight Loss, First Crack & DTR | RoastLog</title>
+<meta name="description" content="A free, private coffee roasting log app for home roasters. Track green and roasted weight, weight-loss %, first crack, drop time and development time ratio (DTR) for every batch.">
+<link rel="canonical" href="https://alexeysamosadov.github.io/roastlog/coffee-roasting-log-app.html">
+<meta name="theme-color" content="#1a1410">
+<style>
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;background:radial-gradient(120% 80% at 50% -10%,#2a1d12,#1a1410 55%);color:#f3e9dd;line-height:1.65;margin:0;padding:0}
+  .wrap{max-width:720px;margin:0 auto;padding:40px 20px 60px}
+  h1{font-size:1.9rem;letter-spacing:-.5px;margin:0 0 6px}
+  h2{font-size:1.2rem;margin:30px 0 8px;color:#e0a05a}
+  p{color:#cdb89f}
+  .logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:1.3rem;margin-bottom:24px}
+  .bean{width:26px;height:26px;border-radius:50%/60% 60% 40% 40%;background:linear-gradient(135deg,#e0a05a,#7a4a22);transform:rotate(-18deg);position:relative}
+  .bean::after{content:"";position:absolute;left:48%;top:8%;width:2px;height:84%;background:#2a1a0e;transform:translateX(-50%)}
+  .cta{display:inline-block;margin:26px 0 8px;background:linear-gradient(135deg,#c8854a,#a8632e);color:#fff;font-weight:700;padding:13px 24px;border-radius:11px;text-decoration:none}
+  .cta:hover{filter:brightness(1.08)}
+  ul{color:#cdb89f}
+  b{color:#f3e9dd}
+  a{color:#e0a05a}
+  .crumbs{font-size:.85rem;color:#9a836b;margin-top:34px}
+  .formula{background:#221913;border:1px solid #3d2e20;border-radius:10px;padding:12px 14px;font-family:ui-monospace,Menlo,monospace;font-size:.85rem;color:#e0a05a}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="logo"><span class="bean"></span> RoastLog</div>
+  <h1>A coffee roasting log app built for home roasters</h1>
+  <p>If you roast your own coffee — on a popper, a SR540, a Behmor, a drum, or a cast-iron pan — the difference between a great cup and a flat one usually comes down to a handful of numbers you forgot to write down. RoastLog is a tiny, free, fully offline app that captures those numbers for every batch so each roast actually teaches you something.</p>
+
+  <a class="cta" href="./">Open the roast log →</a>
+
+  <h2>Why weight loss % matters</h2>
+  <p>Roast weight loss is the single best at-home proxy for how far a roast developed. As beans shed moisture and organic mass, they lose weight — typically <b>12–18%</b>. Light roasts land lower (often 11–14%), darker roasts higher. By logging <b>green weight</b> and <b>roasted weight</b> every time, you get a repeatable number to aim for instead of guessing by color and smell.</p>
+  <div class="formula">weight loss % = (green − roasted) / green × 100</div>
+
+  <h2>First crack and development time ratio (DTR)</h2>
+  <p>First crack is the audible milestone where roasting really begins to shape flavor. The stretch between first crack and drop — the <b>development phase</b> — is where acidity rounds out and sweetness builds. The <b>development time ratio</b> expresses that phase as a share of the total roast, and most roasters target somewhere around 20–25%.</p>
+  <div class="formula">DTR % = (drop time − first crack time) / drop time × 100</div>
+  <p>RoastLog computes both weight loss and DTR automatically as you type, so you can compare a batch that tasted bright against one that tasted baked and actually see the difference in the data.</p>
+
+  <h2>What you can track per roast</h2>
+  <ul>
+    <li>Date, bean/origin, roaster or method</li>
+    <li>Green &amp; roasted weight → automatic weight-loss %</li>
+    <li>Charge temp, first crack (mm:ss), drop time, drop temp</li>
+    <li>Auto development time ratio (DTR)</li>
+    <li>Roast level, tasting notes and a 1–5 rating</li>
+  </ul>
+  <p>Everything is stored locally in your browser — <b>no account, no cloud, no tracking</b>. Pro adds CSV export, a sortable comparison table, and per-bean averages for nine dollars, one time.</p>
+
+  <a class="cta" href="./">Start logging your roasts →</a>
+
+  <p class="crumbs">Related: <a href="./home-coffee-roast-profile-tracker.html">Home coffee roast profile tracker</a> · <a href="./">RoastLog app</a></p>
+</div>
+</body>
+</html>
