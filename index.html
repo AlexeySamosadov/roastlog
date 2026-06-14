@@ -157,6 +157,14 @@
   .toast.show{opacity:1}
   .seolinks{margin-top:6px}
   .seolinks a{font-size:.8rem;margin:0 8px}
+  .guides{margin-top:40px}
+  .guides h2{font-size:1.05rem;margin:0 0 12px;display:flex;align-items:center;gap:8px}
+  .guidegrid{display:grid;grid-template-columns:1fr;gap:8px}
+  @media(min-width:620px){.guidegrid{grid-template-columns:repeat(2,1fr)}}
+  .guidegrid a{display:block;background:#1d1610;border:1px solid var(--line);border-radius:10px;
+    padding:11px 13px;color:var(--ink2);text-decoration:none;font-size:.88rem;transition:.12s}
+  .guidegrid a:hover{border-color:var(--bean);color:var(--ink);background:#241a12}
+  .guidegrid a b{color:var(--bean2);font-weight:700}
 </style>
 </head>
 <body>
@@ -279,6 +287,19 @@
       </label>
     </div>
     <div id="history"></div>
+  </div>
+
+  <!-- GUIDES -->
+  <div class="card guides">
+    <h2><span class="ico" style="color:var(--bean2)">📖</span> Home roasting guides</h2>
+    <div class="guidegrid">
+      <a href="./how-to-roast-coffee-at-home.html"><b>How to roast coffee at home</b> — pan, popper &amp; dedicated roaster, plus the basic stages.</a>
+      <a href="./first-crack-in-coffee-roasting.html"><b>First crack explained</b> — what it is, why it matters, and development after.</a>
+      <a href="./coffee-roast-levels-explained.html"><b>Roast levels explained</b> — light, medium &amp; dark, and what changes.</a>
+      <a href="./coffee-roasting-weight-loss.html"><b>Coffee roasting weight loss</b> — typical % by roast level, and why it matters.</a>
+      <a href="./development-time-ratio-coffee.html"><b>Development time ratio (DTR)</b> — target ranges and how to use it.</a>
+      <a href="./coffee-roasting-log-app.html"><b>The roast log app</b> — how RoastLog tracks every batch.</a>
+    </div>
   </div>
 
   <footer>
